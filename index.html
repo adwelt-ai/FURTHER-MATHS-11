@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YEAR 11 FURTHER MATHS EXAM</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, sans-serif;
+      background: #f0ebf8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f0ebf8; }
+    .school-branding {
+      display: flex; justify-content: center;
+      background: #fff;
+    }
+    .school-branding img {
+      display: block; width: 100%; max-width: 1280px; height: auto;
+    }
+    #timer-banner {
+      position: sticky; top: 0; z-index: 1000;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px 16px;
+      padding: 18px 20px;
+      background: #000; color: #fff;
+      border-bottom: 1px solid #444;
+      text-align: center; font-size: 22px; font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    #clock { font-variant-numeric: tabular-nums; font-size: 32px; }
+    #timer-message { flex-basis: 100%; font-size: 17px; font-weight: 400; }
+    .warning { background: #8a4b00 !important; }
+    .urgent, .expired { background: #b3261e !important; }
+    #time-up-dialog {
+      width: min(420px, calc(100% - 32px));
+      margin: auto;
+      padding: 24px;
+      border: 0;
+      border-radius: 12px;
+      color: #202124;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    #time-up-dialog::backdrop { background: rgba(0,0,0,0.65); }
+    #time-up-dialog h2 { margin: 0 0 12px; font-size: 24px; }
+    #time-up-dialog p { margin: 0 0 20px; line-height: 1.5; }
+    #time-up-dialog button {
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: #174ea6;
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .form-embed {
+      display: block; width: 100%; border: 0; background: #fff;
+    }
+    .form-embed--first { height: 9130px; }
+    @media (max-width: 480px) {
+      #timer-banner { gap: 6px 12px; padding: 14px 12px; font-size: 19px; }
+      #clock { font-size: 28px; }
+      #timer-message { font-size: 15px; }
+      .form-embed { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="school-branding">
+  <img src="school-logo.jpeg" alt="Little Angels High School, First Term Examination 2026/2027">
+</header>
+
+<div id="timer-banner">
+  <span>Time remaining</span>
+  <span id="clock" aria-live="off" aria-label="15 minutes">15:00</span>
+  <span id="timer-message" role="status" aria-live="polite">Please review your answers and submit before time runs out.</span>
+</div>
+
+<dialog id="time-up-dialog" aria-labelledby="time-up-title" aria-describedby="time-up-description">
+  <h2 id="time-up-title">Time is up</h2>
+  <p id="time-up-description">Please submit your form if it still accepts responses. Select the button below to return to the form.</p>
+  <form method="dialog">
+    <button type="submit">Return to form</button>
+  </form>
+</dialog>
+
+<iframe class="form-embed form-embed--first" src="https://docs.google.com/forms/d/e/1FAIpQLSd8-ljljfRQ8qJPBJA-w1ei1Rk6Psi1OqvfKRYJMWz5hB0UTA/viewform?embedded=true" title="Year 11 Further Maths">Loading…</iframe>
+
+<script>
+  let seconds = 60 * 60; // Change 15 to your desired minutes
+  const banner = document.getElementById("timer-banner");
+  const clock = document.getElementById("clock");
+  const message = document.getElementById("timer-message");
+  const timeUpDialog = document.getElementById("time-up-dialog");
+  let timeUpStarted = false;
+
+  setInterval(() => {
+    seconds--;
+
+    if (seconds < 0) {
+      const elapsedSeconds = -seconds;
+      const elapsedMinutes = Math.floor(elapsedSeconds / 60);
+      const elapsedRemainder = elapsedSeconds % 60;
+      clock.textContent = `-${elapsedMinutes}:${elapsedRemainder < 10 ? '0' : ''}${elapsedRemainder}`;
+      clock.setAttribute("aria-label", `${elapsedMinutes} minutes and ${elapsedRemainder} seconds elapsed`);
+      return;
+    }
+
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    clock.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+    clock.setAttribute("aria-label", `${m} minutes and ${s} seconds remaining`);
+
+    if (seconds === 5 * 60) {
+      banner.classList.add("warning");
+      message.textContent = "5 minutes left. Review your answers and submit when ready.";
+    } else if (seconds === 60) {
+      banner.classList.remove("warning");
+      banner.classList.add("urgent");
+      message.textContent = "1 minute left. Please submit your form soon.";
+    }
+
+    if (seconds === 0 && !timeUpStarted) {
+      timeUpStarted = true;
+      banner.classList.remove("urgent");
+      banner.classList.add("expired");
+      banner.firstElementChild.textContent = "Time elapsed";
+      message.textContent = "TIME IS UP! Please submit your form immediately.";
+
+      // 1. Show the dialog immediately at 0:00
+      if (!timeUpDialog.open) {
+        timeUpDialog.showModal();
+      }
+
+      // 2. Re-open the dialog every 60 seconds if closed
+      setInterval(() => {
+        if (!timeUpDialog.open) {
+          timeUpDialog.showModal();
+        }
+      }, 60000);
+    }
+  }, 1000);
+</script>
+
+</body>
+</html>
